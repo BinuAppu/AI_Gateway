@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="glass-panel" style="max-width: 600px; margin: 0 auto;">
+    <h2>Register New AI Agent</h2>
+    <p style="margin-bottom: 2rem;">Register an agent to generate its PKI credentials.</p>
+
+    {% if success %}
+    <div class="alert">
+        <h3 style="color: var(--success-color); margin-bottom: 0.5rem;">Registration Successful!</h3>
+        <p>Agent <strong>{{ agent_id }}</strong> has been registered. Below are your credentials.</p>
+        <p style="color: var(--warning-color); font-weight: 600; margin-top: 1rem;">⚠️ IMPORTANT: The 512-byte random key will only be shown ONCE. Please copy it immediately.</p>
+        
+        <div style="margin-top: 1.5rem;">
+            <h4>512-Byte Random Key (Hex Encoded)</h4>
+            <div class="secret-box" id="secretKeyBox">{{ secret_key }}</div>
+            <button class="btn btn-sm" onclick="copyToClipboard('secretKeyBox')" style="background: rgba(255,255,255,0.1); color: white; margin-top: 0.5rem;">Copy Key</button>
+        </div>
+
+        <div style="margin-top: 1.5rem;">
+            <h4>Public Key</h4>
+            <div class="secret-box" style="white-space: pre-wrap;" id="publicKeyBox">{{ public_key }}</div>
+            <button class="btn btn-sm" onclick="copyToClipboard('publicKeyBox')" style="background: rgba(255,255,255,0.1); color: white; margin-top: 0.5rem;">Copy Public Key</button>
+        </div>
+
+        <a href="/" class="btn btn-primary" style="margin-top: 2rem;">Back to Dashboard</a>
+    </div>
+
+    <script>
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert("Copied to clipboard!");
+            });
+        }
+    </script>
+    {% else %}
+    
+    {% if error %}
+    <div class="alert" style="border-color: var(--danger-color); background: rgba(239, 68, 68, 0.1);">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="POST" action="/agents/register">
+        <div class="form-group">
+            <label class="form-label" for="agent_id">Agent Unique ID</label>
+            <input type="text" id="agent_id" name="agent_id" class="form-control" placeholder="e.g. support-bot-01" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="purpose">Purpose</label>
+            <input type="text" id="purpose" name="purpose" class="form-control" placeholder="e.g. Customer Support LLM" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="owner">Owner</label>
+            <input type="text" id="owner" name="owner" class="form-control" placeholder="e.g. admin@example.com" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Register Agent</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

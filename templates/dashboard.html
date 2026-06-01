@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="header-flex">
+    <h1>Dashboard</h1>
+    <a href="/agents/register" class="btn btn-primary">+ New Agent</a>
+</div>
+
+<div class="dashboard-grid">
+    <div class="glass-panel stat-card">
+        <div class="stat-value">{{ total_agents }}</div>
+        <div class="stat-label">Total Agents</div>
+    </div>
+    <div class="glass-panel stat-card">
+        <div class="stat-value">{{ active_agents }}</div>
+        <div class="stat-label">Active Agents</div>
+    </div>
+    <div class="glass-panel stat-card">
+        <div class="stat-value">{{ total_logs }}</div>
+        <div class="stat-label">Total Requests</div>
+    </div>
+</div>
+
+<div class="glass-panel">
+    <h3>Agent Inventory</h3>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Agent ID</th>
+                    <th>Purpose</th>
+                    <th>Owner</th>
+                    <th>Status</th>
+                    <th>Kill Switch</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for agent in agents %}
+                <tr>
+                    <td>{{ agent.agent_id }}</td>
+                    <td>{{ agent.purpose }}</td>
+                    <td>{{ agent.owner }}</td>
+                    <td>
+                        {% if agent.active_status %}
+                            <span class="badge badge-success">Active</span>
+                        {% else %}
+                            <span class="badge badge-warning">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if agent.kill_switch %}
+                            <span class="badge badge-danger">Engaged</span>
+                        {% else %}
+                            <span class="badge badge-success">Disengaged</span>
+                        {% endif %}
+                    </td>
+                    <td style="display: flex; gap: 0.5rem;">
+                        <form method="POST" action="/agents/{{ agent.agent_id }}/toggle_status">
+                            <button type="submit" class="btn btn-sm {% if agent.active_status %}btn-warning{% else %}btn-primary{% endif %}" style="background: var(--warning-color); color: #fff;">
+                                {% if agent.active_status %}Disable{% else %}Enable{% endif %}
+                            </button>
+                        </form>
+                        <form method="POST" action="/agents/{{ agent.agent_id }}/kill_switch">
+                            <button type="submit" class="btn btn-sm btn-danger">
+                                {% if agent.kill_switch %}Disengage{% else %}KILL{% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; color: var(--text-secondary);">No agents found. Register one to get started.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
